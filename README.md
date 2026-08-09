@@ -11,6 +11,7 @@ A Java Swing desktop application for reading, previewing, and printing Markdown 
 - **Retro themes**: Multiple colour themes configurable via JSON (content styling)
 - **Look & feel**: FlatLaf-based UI theming, switchable from View > Look & Feel (application chrome, separate from retro themes)
 - **Print optimisations**: Fixed table layout, long-token wrapping, normalised font sizes, reflow to page width
+- **Update checking**: Help > About shows the current version and can check GitHub Releases for a newer one on demand; a non-modal notification also appears on startup if a new release is found, shown at most once per new version
 
 ## Security
 
@@ -57,7 +58,9 @@ mvn test
 
 Covers the `core/` package (markdown/HTML rendering, path validation, pagination
 placement math) — pure logic with no `javax.swing.*` dependency, so it's directly
-unit-testable without a live UI.
+unit-testable without a live UI — plus the `util/` package (version resolution,
+GitHub release-checking) and the release-URL allowlist check pulled out of
+`gui/AboutDialog` (`AboutDialogTest`, `UpdateCheckerTest`).
 
 ## Releases
 
@@ -71,6 +74,7 @@ Windows app-image zip, a macOS `.dmg` for both `arm64` and `x64`, and a Linux
 ```
 src/main/java/com/ourgiant/markdown/
 ├── Main.java                       # Entry point
+├── AppPreferences.java              # java.util.prefs wrapper (update-check notify-once dedup)
 ├── ThemeManager.java                # FlatLaf look-and-feel selection
 ├── model/
 │   ├── RetroTheme.java              # Theme data
@@ -81,8 +85,12 @@ src/main/java/com/ourgiant/markdown/
 │   ├── MarkdownHtmlRenderer.java      # Markdown -> print-aware HTML rendering
 │   ├── ThemeLoader.java               # Loads themes.json from the classpath
 │   └── PaginationPlanner.java         # Page-break placement math
+├── util/                            # Version/update-check helpers, no javax.swing.* dependency
+│   ├── AppVersion.java               # Resolves the running app's version for display
+│   └── UpdateChecker.java             # Checks GitHub Releases for a newer version
 └── gui/
     ├── MainWindow.java               # Main application window, file watcher, print trigger
+    ├── AboutDialog.java               # Help > About: version display, manual/silent update check
     └── SmartHtmlPrintable.java        # Print-aware HTML renderer (Swing layout)
 ```
 
